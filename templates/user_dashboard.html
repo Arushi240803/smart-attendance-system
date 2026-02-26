@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Dashboard | Smart Attendance</title>
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .card {
+      background: white;
+      color: #333;
+      padding: 40px;
+      border-radius: 10px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #28a745;
+      color: white;
+      font-weight: bold;
+    }
+
+    .btn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .success { color: green; }
+    .error { color: red; }
+
+    /* Spinner */
+    .spinner {
+      display: none;
+      margin-top: 15px;
+    }
+
+    .loader {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #28a745;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .logout {
+      margin-top: 20px;
+      display: block;
+      color: red;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>Mark Your Attendance</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <!-- STATUS MESSAGE -->
+    {% if attendance_marked %}
+      <div class="message success">
+        Attendance already marked for today
+      </div>
+    {% else %}
+      <div class="message">
+        Face verification in progress...
+      </div>
+    {% endif %}
+
+    <!-- BUTTON (NO FORM SUBMISSION) -->
+    <button class="btn" {% if attendance_marked %}disabled{% endif %}>
+      {% if attendance_marked %}
+        Attendance Marked
+      {% else %}
+        Verifying Face...
+      {% endif %}
+    </button>
+
+    <!-- Spinner -->
+    <div class="spinner" id="spinner">
+      <div class="loader"></div>
+      <p>Opening camera...</p>
+    </div>
+
+    <a href="/logout" class="logout">Logout</a>
+  </div>
+<script>
+  window.onload = function () {
+    const attendanceMarked = {{ attendance_marked | lower }};
+    const spinner = document.getElementById("spinner");
+
+    if (!attendanceMarked) {
+      spinner.style.display = "block";
+
+      // Start camera once
+      fetch("/user/start_camera", { method: "POST" });
+
+      // 🔁 Poll server every 2 seconds
+      const interval = setInterval(() => {
+        fetch("/user/check_attendance")
+          .then(res => res.json())
+          .then(data => {
+            if (data.marked) {
+              clearInterval(interval);
+              location.reload(); // ✅ reload ONLY after attendance is marked
+            }
+          });
+      }, 2000);
+    }
+  };
+</script>
+
+
+</body>
+</html>

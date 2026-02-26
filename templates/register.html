@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Student | Smart Attendance</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 420px;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    label {
+      font-weight: bold;
+      font-size: 14px;
+      color: #333;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .info-box {
+      background: #f1f5ff;
+      border-left: 4px solid #007bff;
+      padding: 10px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 5px;
+      background: #007bff;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .secondary-btn {
+      background: #6c757d;
+      margin-top: 10px;
+    }
+
+    .secondary-btn:hover {
+      background: #545b62;
+    }
+
+    .flash-success {
+      background: #e6ffed;
+      color: #155724;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .flash-error {
+      background: #ffe0e0;
+      color: #b30000;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Register Student</h2>
+    <div class="subtitle">Admin panel – Face registration</div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          {% if category == "success" %}
+            <div class="flash-success">{{ message }}</div>
+          {% elif category == "error" %}
+            <div class="flash-error">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="info-box">
+      <b>Important:</b><br>
+      • Username will be the <b>Student Name</b><br>
+      • Default password: <b>student123</b><br>
+      • Capture face clearly from multiple angles
+    </div>
+
+    <form method="post">
+      <label>Student Name</label>
+      <input type="text" name="name" placeholder="Enter full student name" required>
+
+      <button type="submit">📷 Start Camera & Register</button>
+    </form>
+
+    <a href="/dashboard">
+      <button class="secondary-btn">⬅ Back to Dashboard</button>
+    </a>
+  </div>
+
+</body>
+</html>
